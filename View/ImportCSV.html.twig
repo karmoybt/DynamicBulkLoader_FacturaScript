@@ -1,0 +1,93 @@
+{% extends "Master/MenuTemplate.html.twig" %}
+
+{% block body %}
+<div class="container">
+    <h1><i class="{{ fsc.getPageData().icon }}"></i> {{ fsc.getPageData().title }}</h1>
+
+    {# Mensajes #}
+    {% if fsc.errors %}
+        <div class="alert alert-warning">
+            <b>{{ trans('errors-found') }}</b>
+            <a href="{{ fsc.url() }}?action=download-errors" class="btn btn-sm btn-link">
+                <i class="fas fa-file-csv"></i> {{ trans('download-errors') }}
+            </a>
+        </div>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>{{ trans('row') }}</th>
+                    <th>{{ trans('error') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in fsc.errors %}
+                    <tr>
+                        <td>{{ e.row }}</td>
+                        <td>{{ e.error }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {# Formulario de importación #}
+    <form method="post" enctype="multipart/form-data" id="form-import">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label>{{ trans('model') }}</label>
+                        <select name="model" id="model" class="form-control" required>
+                            {% for m in fsc.getAvailableModels() %}
+                                <option value="{{ m.name }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label>{{ trans('csv-file') }}</label>
+                        <input type="file" name="csvfile" id="csvfile" class="form-control" accept=".csv" required>
+                    </div>
+                    <div class="col-md-2 align-self-end">
+                        <button type="submit" class="btn btn-primary">{{ trans('import') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {# Barra de progreso #}
+    <div class="progress mt-3" style="height:25px;display:none;" id="progress-bar">
+        <div id="progress" class="progress-bar" style="width:0%">0 %</div>
+    </div>
+
+    {# Modal de mapeo #}
+    <div class="modal fade" id="modal-map" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ trans('map-columns') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" id="map-area"></div>
+                <div class="modal-footer">
+                    <button id="btn-start" class="btn btn-primary">{{ trans('start-import') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="{{ asset('Plugins/DynamicBulkLoader/Assets/js/import-csv.js') }}"></script>
+<script>
+const fs_url           = '{{ asset('') }}';
+const fs_available_models = {{ fsc.getAvailableModels()|json_encode|raw }};
+const trans_map_columns   = '{{ trans('map-columns')|raw }}';
+const trans_start_import  = '{{ trans('start-import')|raw }}';
+const trans_row           = '{{ trans('row')|raw }}';
+const trans_error         = '{{ trans('error')|raw }}';
+</script>
+{% endblock %}

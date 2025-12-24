@@ -1,0 +1,28 @@
+<table>
+    <column>
+        <name>id</name>
+        <type>serial</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>model</name>
+        <type>character varying(50)</type>
+        <null>NO</null>
+    </column>
+    <column>
+        <name>row_data</name>
+        <type>text</type>
+        <null>YES</null>
+    </column>
+    <column>
+        <name>error</name>
+        <type>text</type>
+        <null>YES</null>
+    </column>
+    <column>
+        <name>created_at</name>
+        <type>timestamp</type>
+        <null>NO</null>
+        <default>CURRENT_TIMESTAMP</default>
+    </column>
+</table>
